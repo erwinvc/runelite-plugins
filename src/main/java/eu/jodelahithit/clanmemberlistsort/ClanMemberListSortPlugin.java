@@ -100,34 +100,47 @@ public class ClanMemberListSortPlugin extends Plugin {
 
         // Delay sorting to the next game tick after the widget updates
         clientThread.invokeLater(() -> {
-            if (clanMemberListsWidget == null) {
-                return;
-            }
-
-            entries.clear();
-
-            // Widgets are always in the same order for other players: name, world, icon.
-            // Local player doesn't have an opListener, so we have to skip it.
-            Widget[] widgets = clanMemberListsWidget.getChildren();
-            if (widgets == null) {
-                return;
-            }
-
-            for (int i = 0; i < widgets.length - 3; i++) {
-                if (isClanMemberRow(widgets, i)) {
-                    entries.add(new ClanMemberListEntry(
-                            this, getOnOpListenerWidgetFromName(widgets, widgets[i + 1].getText()),
-                            widgets[i + 1],
-                            widgets[i + 2],
-                            widgets[i + 3]
-                    ));
-                }
-            }
-
-            // Sort entries only after widgets have been fully initialized
-            sort();
+            updateEntriesAndSort();
             lastSortTime = currentTime;
         });
+    }
+
+    @Subscribe
+    public void onScriptPostFired(ScriptPostFired event) {
+        // The stock script redraws the member list in its own order and is fired by various events (such as a clan member
+        // coming online), leaving it visibly unsorted until the next server tick. Re-sort immediately so that's never seen.
+        if (event.getScriptId() == ScriptID.CLAN_SIDEPANEL_DRAW) {
+            updateEntriesAndSort();
+        }
+    }
+
+    private void updateEntriesAndSort() {
+        if (clanMemberListsWidget == null) {
+            return;
+        }
+
+        entries.clear();
+
+        // Widgets are always in the same order for other players: name, world, icon.
+        // Local player doesn't have an opListener, so we have to skip it.
+        Widget[] widgets = clanMemberListsWidget.getChildren();
+        if (widgets == null) {
+            return;
+        }
+
+        for (int i = 0; i < widgets.length - 3; i++) {
+            if (isClanMemberRow(widgets, i)) {
+                entries.add(new ClanMemberListEntry(
+                        this, getOnOpListenerWidgetFromName(widgets, widgets[i + 1].getText()),
+                        widgets[i + 1],
+                        widgets[i + 2],
+                        widgets[i + 3]
+                ));
+            }
+        }
+
+        // Sort entries only after widgets have been fully initialized
+        sort();
     }
 
 
