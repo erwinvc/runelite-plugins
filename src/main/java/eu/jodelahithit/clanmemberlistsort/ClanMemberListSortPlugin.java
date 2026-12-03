@@ -78,13 +78,14 @@ public class ClanMemberListSortPlugin extends Plugin {
         }
     }
 
-    private Widget getOnOpListenerWidgetFromName(Widget[] widgets, String name) {
+    private Map<String, Widget> getOnOpListenerWidgetsByName(Widget[] widgets) {
+        Map<String, Widget> onOpListenerWidgets = new HashMap<>();
         for (Widget widget : widgets) {
-            if (widget.getOnOpListener() != null && Text.removeTags(widget.getName()).equals(name)) {
-                return widget;
+            if (widget.getOnOpListener() != null) {
+                onOpListenerWidgets.putIfAbsent(Text.removeTags(widget.getName()), widget);
             }
         }
-        return null;
+        return onOpListenerWidgets;
     }
 
     @Subscribe
@@ -128,10 +129,11 @@ public class ClanMemberListSortPlugin extends Plugin {
             return;
         }
 
+        Map<String, Widget> onOpListenerWidgets = getOnOpListenerWidgetsByName(widgets);
         for (int i = 0; i < widgets.length - 3; i++) {
             if (isClanMemberRow(widgets, i)) {
                 entries.add(new ClanMemberListEntry(
-                        this, getOnOpListenerWidgetFromName(widgets, widgets[i + 1].getText()),
+                        this, onOpListenerWidgets.get(widgets[i + 1].getText()),
                         widgets[i + 1],
                         widgets[i + 2],
                         widgets[i + 3]
