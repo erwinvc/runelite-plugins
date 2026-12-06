@@ -24,8 +24,8 @@ dependencies {
 }
 
 group = 'eu.jodelahithit.clanmemberlistsort'
-version = '1.9'
-sourceCompatibility = '1.9'
+version = '2.0'
+sourceCompatibility = '2.0'
 
 tasks.withType(JavaCompile) {
 	options.encoding = 'UTF-8'
